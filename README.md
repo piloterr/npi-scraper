@@ -411,13 +411,13 @@ Example response from the API reference, abridged — real values depend on the 
 | `results[].taxonomy_code` | string |  |
 | `results[].enumeration_date` | string |  |
 | `results[].enumeration_type` | string |  |
-| `results[].organization_name` | object |  |
+| `results[].organization_name` | null |  |
 | `pagination` | object |  |
-| `pagination.next` | object |  |
+| `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
-| `pagination.total_pages` | object |  |
-| `pagination.total_results` | object |  |
+| `pagination.total_pages` | null |  |
+| `pagination.total_results` | null |  |
 
 ## Code examples in other languages
 
