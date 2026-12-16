@@ -15,8 +15,8 @@ Use it for lead generation, CRM enrichment, market mapping, investment research 
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [NPI Provider API](#npi-provider-api) | `/v2/npi/provider` | 1 | Fetch one NPPES provider or organization by 10-digit NPI or provider-view URL, including addresses and taxonomies. |
-| [NPI Search API](#npi-search-api) | `/v2/npi/search` | 1 | Search the NPPES NPI registry by person name, organization, or 10-digit NPI. With NPI-2, a text query is the organization name. total_results is null, and next is set only when the page is full. |
+| [NPI Provider API](#npi-provider-api) | `/v2/npi/provider` | 100 | Fetch one NPPES provider or organization by 10-digit NPI or provider-view URL, including addresses and taxonomies. |
+| [NPI Search API](#npi-search-api) | `/v2/npi/search` | 100 | Search the NPPES NPI registry by person name, organization, or 10-digit NPI. With NPI-2, a text query is the organization name. total_results is null, and next is set only when the page is full. |
 
 ## Table of contents
 
@@ -49,7 +49,7 @@ pip install requests        # Python
 
 Fetch one NPPES provider or organization by 10-digit NPI or provider-view URL, including addresses and taxonomies.
 
-`GET | POST https://api.piloterr.com/v2/npi/provider` · **1 credit per request** · [Full reference](https://app.piloterr.com/openapi)
+`GET | POST https://api.piloterr.com/v2/npi/provider` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
 ### Request parameters
 
@@ -253,7 +253,7 @@ Example response from the API reference, abridged — real values depend on the 
 
 Search the NPPES NPI registry by person name, organization, or 10-digit NPI. With NPI-2, a text query is the organization name. total_results is null, and next is set only when the page is full.
 
-`GET | POST https://api.piloterr.com/v2/npi/search` · **1 credit per request** · [Full reference](https://app.piloterr.com/openapi)
+`GET | POST https://api.piloterr.com/v2/npi/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
 ### Request parameters
 
@@ -461,7 +461,7 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/npi/provider` **1**, `/v2/npi/search` **1**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/npi/provider` **100**, `/v2/npi/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
 
 ### What data does the NPI API return?
 
