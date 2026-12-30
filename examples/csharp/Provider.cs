@@ -10,7 +10,7 @@ using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
 http.DefaultRequestHeaders.Add("x-api-key", apiKey);
 
 var query =
-    "query=" + Uri.EscapeDataString("https://npiregistry.cms.hhs.gov/provider-view/1972813608");
+    "query=" + Uri.EscapeDataString("1154392231");
 
 var response = await http.GetAsync("https://api.piloterr.com/v2/npi/provider?" + query);
 var body = await response.Content.ReadAsStringAsync();

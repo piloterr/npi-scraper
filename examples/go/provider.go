@@ -15,7 +15,7 @@ import (
 
 func main() {
 	params := url.Values{}
-	params.Set("query", "https://npiregistry.cms.hhs.gov/provider-view/1972813608")
+	params.Set("query", "1154392231")
 
 	req, _ := http.NewRequest("GET", "https://api.piloterr.com/v2/npi/provider?"+params.Encode(), nil)
 	req.Header.Set("x-api-key", os.Getenv("PILOTERR_API_KEY"))

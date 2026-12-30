@@ -10,7 +10,7 @@ using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
 http.DefaultRequestHeaders.Add("x-api-key", apiKey);
 
 var query =
-    "query=" + Uri.EscapeDataString("Anthony Fauci. Also a 10-digit NPI such as 1972813608, or an NPPES search URL. With enumeration_type=NPI-2 this text is the organization name, for example Mayo Clinic. A provider-view URL is rejected here.");
+    "query=" + Uri.EscapeDataString("Mayo Clinic");
 
 var response = await http.GetAsync("https://api.piloterr.com/v2/npi/search?" + query);
 var body = await response.Content.ReadAsStringAsync();

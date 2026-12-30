@@ -3,7 +3,7 @@
 // Usage: PILOTERR_API_KEY=your-key php provider.php
 
 $params = http_build_query([
-    'query' => 'https://npiregistry.cms.hhs.gov/provider-view/1972813608',
+    'query' => '1154392231',
 ]);
 
 $ch = curl_init('https://api.piloterr.com/v2/npi/provider?' . $params);

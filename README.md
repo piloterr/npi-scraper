@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="NPI Scraper API by Piloterr – scrape NPI data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=npi-scraper"><img src="images/banner.png" alt="NPI Scraper API by Piloterr – scrape NPI data as JSON" width="100%"></a>
 </p>
 
 # NPI Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=npi-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr NPI Scraper API** lets you extract public data from NPI as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
 - **NPI Provider API** — Fetch one NPPES provider or organization by 10-digit NPI or provider-view URL, including addresses and taxonomies.
-- **NPI Search API** — Search the NPPES NPI registry by person name, organization, or 10-digit NPI.
+- **NPI Search API** — Search the US NPPES registry by person, organization or 10-digit NPI and get provider names, addresses, phones and taxonomies.
 
 Use it for lead generation, CRM enrichment, market mapping, investment research or job market analytics.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
 | [NPI Provider API](#npi-provider-api) | `/v2/npi/provider` | 100 | Fetch one NPPES provider or organization by 10-digit NPI or provider-view URL, including addresses and taxonomies. |
-| [NPI Search API](#npi-search-api) | `/v2/npi/search` | 100 | Search the NPPES NPI registry by person name, organization, or 10-digit NPI. With NPI-2, a text query is the organization name. total_results is null, and next is set only when the page is full. |
+| [NPI Search API](#npi-search-api) | `/v2/npi/search` | 100 | Search the US NPPES registry by person, organization or 10-digit NPI and get provider names, addresses, phones and taxonomies. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for lead generation, CRM enrichment, market mapping, investment research 
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=npi-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -55,7 +55,7 @@ Fetch one NPPES provider or organization by 10-digit NPI or provider-view URL, i
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Required. 10-digit NPI, example 1972813608, or a provider-view URL such as https://npiregistry.cms.hhs.gov/provider-view/1972813608. |
+| `query` | string | ✅ | Required. A 10-digit NPI, or a provider-view URL from the NPI Registry. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/npi/provider",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://npiregistry.cms.hhs.gov/provider-view/1972813608",
+        "query": "1154392231",
     },
     timeout=120,
 )
@@ -83,7 +83,7 @@ print(json.dumps(data, indent=2, ensure_ascii=False)[:2000])
 ```typescript
 type NpiProvider = {
   npi?: string;
-  sex?: string;
+  sex?: unknown;
   url?: string;
   city?: string;
   name?: string;
@@ -103,9 +103,9 @@ type NpiProvider = {
     postal_code?: string;
     country_code?: string;
   }[];
-  last_name?: string;
-  credential?: string;
-  first_name?: string;
+  last_name?: unknown;
+  credential?: unknown;
+  first_name?: unknown;
   taxonomies?: {
     code?: string;
     group?: unknown;
@@ -115,20 +115,25 @@ type NpiProvider = {
     description?: string;
   }[];
   identifiers?: unknown[];
-  middle_name?: string;
-  name_prefix?: string;
+  middle_name?: unknown;
+  name_prefix?: unknown;
   name_suffix?: unknown;
-  other_names?: unknown[];
+  other_names?: {
+    code?: string;
+    name?: string;
+    type?: string;
+    credential?: unknown;
+  }[];
   postal_code?: string;
   last_updated?: string;
   taxonomy_code?: string;
-  sole_proprietor?: string;
+  sole_proprietor?: unknown;
   enumeration_date?: string;
   [key: string]: unknown;
 };
 
 const params = new URLSearchParams({
-  "query": "https://npiregistry.cms.hhs.gov/provider-view/1972813608",
+  "query": "1154392231",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/npi/provider?${params}`, {
@@ -149,7 +154,7 @@ POST https://api.piloterr.com/v2/npi/provider
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://npiregistry.cms.hhs.gov/provider-view/1972813608"}
+{"query": "1154392231"}
 ```
 </details>
 
@@ -159,63 +164,70 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "npi": "1972813608",
-  "sex": "M",
-  "url": "https://npiregistry.cms.hhs.gov/provider-view/1972813608",
-  "city": "WASHINGTON",
-  "name": "Dr. ANTHONY STEPHEN FAUCI",
+  "npi": "1154392231",
+  "sex": null,
+  "url": "https://npiregistry.cms.hhs.gov/provider-view/1154392231",
+  "city": "PHOENIX",
+  "name": "MAYO CLINIC ARIZONA",
   "phone": "example",
-  "state": "DC",
+  "state": "AZ",
   "status": "A",
-  "address": "3012 - 43RD STREET, N.W.",
-  "taxonomy": "Internal Medicine, Infectious Disease",
+  "address": "5777 E MAYO BLVD",
+  "taxonomy": "General Acute Care Hospital",
   "addresses": [
     {
-      "city": "WASHINGTON",
+      "city": "PHOENIX",
       "type": "DOM",
-      "line1": "3012 - 43RD STREET, N.W.",
+      "line1": "5777 E MAYO BLVD",
       "phone": "example",
-      "state": "DC",
+      "state": "AZ",
       "country": "United States",
       "purpose": "MAILING",
-      "postal_code": "200163547",
+      "postal_code": "850544502",
       "country_code": "US"
     },
     {
-      "city": "WASHINGTON",
+      "city": "PHOENIX",
       "type": "DOM",
-      "line1": "3012 - 43RD STREET, N.W.",
+      "line1": "5777 E MAYO BLVD",
       "phone": "example",
-      "state": "DC",
+      "state": "AZ",
       "country": "United States",
       "purpose": "LOCATION",
-      "postal_code": "200163547",
+      "postal_code": "850544502",
       "country_code": "US"
     }
   ],
-  "last_name": "example",
-  "credential": "M.D.",
-  "first_name": "example",
+  "last_name": null,
+  "credential": null,
+  "first_name": null,
   "taxonomies": [
     {
-      "code": "207RI0200X",
+      "code": "282N00000X",
       "group": null,
-      "state": "MD",
-      "license": "D0004034",
+      "state": "AZ",
+      "license": "H2027",
       "primary": true,
-      "description": "Internal Medicine, Infectious Disease"
+      "description": "General Acute Care Hospital"
     }
   ],
   "identifiers": [],
-  "middle_name": "STEPHEN",
-  "name_prefix": "Dr.",
+  "middle_name": null,
+  "name_prefix": null,
   "name_suffix": null,
-  "other_names": [],
-  "postal_code": "200163547",
-  "last_updated": "2010-10-15",
-  "taxonomy_code": "207RI0200X",
-  "sole_proprietor": "YES",
-  "enumeration_date": "2010-10-15"
+  "other_names": [
+    {
+      "code": "3",
+      "name": "MAYO CLINIC HOSPITAL",
+      "type": "Doing Business As",
+      "credential": null
+    }
+  ],
+  "postal_code": "850544502",
+  "last_updated": "2026-04-16",
+  "taxonomy_code": "282N00000X",
+  "sole_proprietor": null,
+  "enumeration_date": "2006-01-27"
 }
 ```
 
@@ -223,17 +235,17 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `npi` | string |  |
-| `sex` | string |  |
-| `url` | string |  |
-| `city` | string |  |
-| `name` | string |  |
-| `phone` | string |  |
-| `state` | string |  |
-| `status` | string |  |
-| `address` | string |  |
-| `taxonomy` | string |  |
-| `addresses[]` | object[] |  |
+| `npi` | string | 10-digit National Provider Identifier |
+| `sex` | null | Sex code sent by the registry |
+| `url` | string | Registry page of the record |
+| `city` | string | City |
+| `name` | string | Display name |
+| `phone` | string | Practice location phone |
+| `state` | string | State |
+| `status` | string | Registry status code |
+| `address` | string | Practice location street |
+| `taxonomy` | string | Primary taxonomy description |
+| `addresses[]` | object[] | Addresses: purpose, type, line1, city, state, postal_code, country_code, country, phone |
 | `addresses[].city` | string |  |
 | `addresses[].type` | string |  |
 | `addresses[].line1` | string |  |
@@ -243,15 +255,15 @@ Example response from the API reference, abridged — real values depend on the 
 | `addresses[].purpose` | string |  |
 | `addresses[].postal_code` | string |  |
 | `addresses[].country_code` | string |  |
-| `last_name` | string |  |
-| `credential` | string |  |
-| `first_name` | string |  |
-| `taxonomies[]` | object[] |  |
+| `last_name` | null | Last name, null for an organization |
+| `credential` | null | Credential |
+| `first_name` | null | First name, null for an organization |
+| `taxonomies[]` | object[] | Taxonomies: code, description, license, state, primary, group |
 | `taxonomies[].code` | string |  |
 
 ## NPI Search API
 
-Search the NPPES NPI registry by person name, organization, or 10-digit NPI. With NPI-2, a text query is the organization name. total_results is null, and next is set only when the page is full.
+Search the US NPPES registry by person, organization or 10-digit NPI and get provider names, addresses, phones and taxonomies.
 
 `GET | POST https://api.piloterr.com/v2/npi/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -259,17 +271,17 @@ Search the NPPES NPI registry by person name, organization, or 10-digit NPI. Wit
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Optional when another criterion is set. Example: Anthony Fauci. Also a 10-digit NPI such as 1972813608, or an NPPES search URL. With enumeration_type=NPI-2 this text is the organization name, for example Mayo Clinic. A p… |
-| `first_name` | string | — | Optional. Example: Anthony. Used as the given name when you do not want query to be split. |
-| `last_name` | string | — | Optional. Example: Fauci. A single-word query such as Smith is used as the last name. |
-| `organization_name` | string | — | Optional. Example: Mayo Clinic. You can also pass that name in query with enumeration_type=NPI-2. |
-| `city` | string | — | Optional. Practice city. Example: Washington. |
-| `state` | string | — | Optional. Two-letter state code. Example: DC. Any other value is rejected. |
-| `postal_code` | string | — | Optional. Postal code. Example: 20016. |
-| `taxonomy` | string | — | Optional. Taxonomy description. Example: Internal Medicine. |
-| `enumeration_type` | string | — | Optional. NPI-1 for a person or NPI-2 for an organization. Example: NPI-2. NPI-2 treats a text query as an organization name. |
-| `page` | number | — | Optional. Page number, starting at 1. Example: 2. Defaults to 1. |
-| `limit` | number | — | Optional. Page size. Example: 10. Defaults to 10 and cannot exceed 200. next is a URL only when the page contains this many rows. |
+| `query` | string | — | Free text, a 10-digit NPI or an NPPES search URL. Text is read as a person name, or as an organization name with enumeration_type NPI-2. Ignored as text when first_name, last_name or organization_name is set. |
+| `first_name` | string | — | First name of an individual provider. |
+| `last_name` | string | — | Last name of an individual provider. |
+| `organization_name` | string | — | Name of an organization. |
+| `city` | string | — | City of the provider. |
+| `state` | string | — | Two-letter state code. Narrows a search: it cannot be used alone. Any other value returns 400. |
+| `postal_code` | string | — | Postal code of the provider. |
+| `taxonomy` | string | — | Taxonomy description (specialty). |
+| `enumeration_type` | string | — | NPI-1 for individuals, NPI-2 for organizations. Narrows a search: it cannot be used alone. |
+| `page` | number | — | Page number, starting at 1. Defaults to 1. |
+| `limit` | number | — | Results per page, from 1 to 200. Defaults to 10. |
 
 ### Python example
 
@@ -282,7 +294,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/npi/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "Anthony Fauci. Also a 10-digit NPI such as 1972813608, or an NPPES search URL. With enumeration_type=NPI-2 this text is the organization name, for example Mayo Clinic. A provider-view URL is rejected here.",
+        "query": "Mayo Clinic",
     },
     timeout=120,
 )
@@ -306,18 +318,18 @@ type NpiSearch = {
     status?: string;
     address?: string;
     taxonomy?: string;
-    last_name?: string;
-    credential?: string;
-    first_name?: string;
-    middle_name?: string;
+    last_name?: unknown;
+    credential?: unknown;
+    first_name?: unknown;
+    middle_name?: unknown;
     postal_code?: string;
     taxonomy_code?: string;
     enumeration_date?: string;
     enumeration_type?: string;
-    organization_name?: unknown;
+    organization_name?: string;
   }[];
   pagination?: {
-    next?: unknown;
+    next?: string;
     page?: number;
     per_page?: number;
     total_pages?: unknown;
@@ -326,7 +338,7 @@ type NpiSearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "Anthony Fauci. Also a 10-digit NPI such as 1972813608, or an NPPES search URL. With enumeration_type=NPI-2 this text is the organization name, for example Mayo Clinic. A provider-view URL is rejected here.",
+  "query": "Mayo Clinic",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/npi/search?${params}`, {
@@ -347,7 +359,7 @@ POST https://api.piloterr.com/v2/npi/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "Anthony Fauci. Also a 10-digit NPI such as 1972813608, or an NPPES search URL. With enumeration_type=NPI-2 this text is the organization name, for example Mayo Clinic. A provider-view URL is rejected here."}
+{"query": "Mayo Clinic"}
 ```
 </details>
 
@@ -359,30 +371,50 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "npi": "1972813608",
-      "url": "https://npiregistry.cms.hhs.gov/provider-view/1972813608",
-      "city": "WASHINGTON",
-      "name": "Dr. ANTHONY STEPHEN FAUCI",
+      "npi": "1881018208",
+      "url": "https://npiregistry.cms.hhs.gov/provider-view/1881018208",
+      "city": "ROCHESTER",
+      "name": "MAYO CLINIC",
       "phone": "example",
-      "state": "DC",
+      "state": "MN",
       "status": "A",
-      "address": "3012 - 43RD STREET, N.W.",
-      "taxonomy": "Internal Medicine, Infectious Disease",
-      "last_name": "example",
-      "credential": "M.D.",
-      "first_name": "example",
-      "middle_name": "STEPHEN",
-      "postal_code": "200163547",
-      "taxonomy_code": "207RI0200X",
-      "enumeration_date": "2010-10-15",
-      "enumeration_type": "NPI-1",
-      "organization_name": null
+      "address": "200 1ST ST SW",
+      "taxonomy": "Clinic/Center, Multi-Specialty",
+      "last_name": null,
+      "credential": null,
+      "first_name": null,
+      "middle_name": null,
+      "postal_code": "559050001",
+      "taxonomy_code": "261QM1300X",
+      "enumeration_date": "2014-02-05",
+      "enumeration_type": "NPI-2",
+      "organization_name": "MAYO CLINIC"
+    },
+    {
+      "npi": "1538568928",
+      "url": "https://npiregistry.cms.hhs.gov/provider-view/1538568928",
+      "city": "ROCHESTER",
+      "name": "MAYO CLINIC",
+      "phone": "example",
+      "state": "MN",
+      "status": "A",
+      "address": "200 1ST ST SW",
+      "taxonomy": "Clinic/Center, Multi-Specialty",
+      "last_name": null,
+      "credential": null,
+      "first_name": null,
+      "middle_name": null,
+      "postal_code": "559050001",
+      "taxonomy_code": "261QM1300X",
+      "enumeration_date": "2014-08-21",
+      "enumeration_type": "NPI-2",
+      "organization_name": "MAYO CLINIC"
     }
   ],
   "pagination": {
-    "next": null,
+    "next": "https://npiregistry.cms.hhs.gov/search?organization_name=Mayo+Clinic&page=2&limit=2",
     "page": 1,
-    "per_page": 10,
+    "per_page": 2,
     "total_pages": null,
     "total_results": null
   }
@@ -393,7 +425,7 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Provider records: npi, enumeration_type, name, first_name, middle_name, last_name, organization_name, credential, status, taxonomy, taxonomy_code, address, city |
 | `results[].npi` | string |  |
 | `results[].url` | string |  |
 | `results[].city` | string |  |
@@ -403,17 +435,17 @@ Example response from the API reference, abridged — real values depend on the 
 | `results[].status` | string |  |
 | `results[].address` | string |  |
 | `results[].taxonomy` | string |  |
-| `results[].last_name` | string |  |
-| `results[].credential` | string |  |
-| `results[].first_name` | string |  |
-| `results[].middle_name` | string |  |
+| `results[].last_name` | null |  |
+| `results[].credential` | null |  |
+| `results[].first_name` | null |  |
+| `results[].middle_name` | null |  |
 | `results[].postal_code` | string |  |
 | `results[].taxonomy_code` | string |  |
 | `results[].enumeration_date` | string |  |
 | `results[].enumeration_type` | string |  |
-| `results[].organization_name` | null |  |
-| `pagination` | object |  |
-| `pagination.next` | null |  |
+| `results[].organization_name` | string |  |
+| `pagination` | object | page, per_page, next (registry search URL when the page is full, else null), total_results and total_pages (always null). |
+| `pagination.next` | string |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
 | `pagination.total_pages` | null |  |
@@ -446,7 +478,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — NPI plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — NPI plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=npi-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -462,7 +494,7 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/npi/provider` **100**, `/v2/npi/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/npi/provider` **100**, `/v2/npi/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=npi-scraper) for plans.
 
 ### What data does the NPI API return?
 
@@ -505,20 +537,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=npi-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=npi-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=npi-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=npi-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>NPI is a trademark of its respective owner. This repository is not affiliated with or endorsed by NPI. Examples are released under the MIT license.</sub>

@@ -2,7 +2,7 @@
 // Usage: PILOTERR_API_KEY=your-key node provider.mjs
 
 const params = new URLSearchParams({
-  "query": "https://npiregistry.cms.hhs.gov/provider-view/1972813608",
+  "query": "1154392231",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/npi/provider?${params}`, {

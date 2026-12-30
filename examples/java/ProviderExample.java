@@ -14,7 +14,7 @@ public class ProviderExample {
     }
 
     public static void main(String[] args) throws Exception {
-        String query = "query=" + enc("https://npiregistry.cms.hhs.gov/provider-view/1972813608");
+        String query = "query=" + enc("1154392231");
 
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create("https://api.piloterr.com/v2/npi/provider?" + query))
